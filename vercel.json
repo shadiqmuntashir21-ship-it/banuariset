@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "destination": "https://banuariset.banua-research.workers.dev/"
+    },
+    {
       "source": "/:path*",
       "destination": "https://banuariset.banua-research.workers.dev/:path*"
     }
