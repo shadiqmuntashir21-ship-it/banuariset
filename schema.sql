@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS fields (slug TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS researchers (slug TEXT PRIMARY KEY, name TEXT NOT NULL, bio TEXT NOT NULL, expertise TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS publications (slug TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL, author TEXT NOT NULL, field TEXT NOT NULL REFERENCES fields(slug), number TEXT UNIQUE, cover TEXT, pdf TEXT, status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published')), published_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS inquiries (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, institution TEXT, service TEXT, topic TEXT NOT NULL, message TEXT NOT NULL, file_name TEXT, status TEXT NOT NULL DEFAULT 'Baru', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS attachments (id TEXT NOT NULL, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(id,chunk));
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, publication TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS admin (id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, password_hash TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS pub_status ON publications(status,published_at);
+INSERT OR IGNORE INTO fields VALUES ('kebijakan-publik','Kebijakan Publik dan Pemerintahan','Tata kelola, kelembagaan, dan kualitas pelayanan publik daerah.'),('ekonomi','Ekonomi dan Keuangan Daerah','Pertumbuhan inklusif, fiskal daerah, dan transformasi ekonomi.'),('pangan','Pangan dan Pertanian','Ketahanan pangan, agrikultur, dan rantai pasok regional.'),('pertambangan','Pertambangan dan Lingkungan','Sumber daya alam, keberlanjutan, dan lingkungan hidup.'),('sosial','Pembangunan Sosial','Pendidikan, kesehatan, kesejahteraan, dan kesetaraan.'),('infrastruktur','Infrastruktur dan Wilayah','Konektivitas, tata ruang, dan pembangunan wilayah.');
