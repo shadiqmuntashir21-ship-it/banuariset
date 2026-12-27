@@ -1,0 +1,30 @@
+{
+  "name": "banuariset",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "banuariset",
+      "database_id": "5c366036-e2e8-40cc-a0a2-40b7cb183025"
+    }
+  ],
+  "vars": {
+    "PUBLIC_HOST": "banuariset-gamma.vercel.app,banuariset-shadiq.vercel.app,banuariset-git-main-shadiq.vercel.app"
+  }
+  // Setelah Cloudflare R2 diaktifkan pada Dashboard Billing, buat bucket privat
+  // `banuariset-files` lalu aktifkan binding berikut:
+  // "r2_buckets": [
+  //   { "binding": "ATTACHMENTS", "bucket_name": "banuariset-files" }
+  // ]
+}
