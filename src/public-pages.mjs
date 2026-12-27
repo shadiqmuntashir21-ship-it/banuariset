@@ -44,6 +44,7 @@ ${ogImage ? `<meta property="og:image" content="${E(ogImage)}">` : ''}
 <meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}">
 <meta name="twitter:title" content="${E(fullTitle)}">
 <meta name="twitter:description" content="${E(metaDesc)}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -53,9 +54,9 @@ ${ogImage ? `<meta property="og:image" content="${E(ogImage)}">` : ''}
 <body>
 <div class="site-utility"><div class="wrap"><span>Lembaga Riset Independen &amp; Pusat Pengetahuan Kebijakan Publik · Sulawesi Tengah</span><div><a href="/pusat-data">Pusat Data Regional</a><a href="/kerja-sama">Ajukan Riset</a><a href="/admin">Portal Admin</a></div></div></div>
 <header class="site-header"><div class="wrap"><div class="nav-row">
-  <a href="/" class="brand">${brandEmblem(42)}<span class="brand-text"><b>${E(orgName)}</b><small>${E(tagline)}</small></span></a>
+  <a href="/" class="brand">${brandEmblem(40)}<span class="brand-text"><b>${E(orgName)}</b><small>${E(tagline)}</small></span></a>
   <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">Menu</button>
-  <nav class="nav-links" id="mainNav" aria-label="Navigasi utama">${NAV.map(([u, n]) => `<a href="${u}" class="${activeNav === u ? 'active' : ''}">${n}</a>`).join('')}</nav>
+  <nav class="nav-links" id="mainNav" aria-label="Navigasi utama">${NAV.map(([u, n]) => `<a href="${u}" class="${activeNav === u ? 'active' : ''}">${n}</a>`).join('')}<form action="/publikasi" class="mobile-search" role="search"><input name="q" aria-label="Cari publikasi" placeholder="Cari publikasi…"><button class="btn sm" type="submit">Cari</button></form></nav>
   <form action="/publikasi" class="nav-search" role="search"><input name="q" aria-label="Cari publikasi" placeholder="Cari publikasi…"><button class="btn sm" type="submit">Cari</button></form>
 </div></div></header>
 <main>${body}</main>
@@ -72,9 +73,9 @@ ${ogImage ? `<meta property="og:image" content="${E(ogImage)}">` : ''}
 const nt=document.getElementById('navToggle'),mn=document.getElementById('mainNav');
 if(nt&&mn)nt.addEventListener('click',()=>{const o=mn.classList.toggle('open');nt.setAttribute('aria-expanded',String(o))});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard?.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Tersalin';setTimeout(()=>b.textContent=t,1600)})}));
-document.querySelectorAll('.map-node').forEach(n=>{
-  const show=()=>{const p=document.getElementById('regionDetail');if(!p)return;const v=n.dataset.val;p.innerHTML='<span class="eyebrow">Wilayah Terpilih</span><h3 style="margin:6px 0 8px;font-family:var(--serif)">'+n.dataset.name+'</h3><p class="meta">Kode Kemendagri: '+n.dataset.code+(n.dataset.capital?' · Ibu Kota: '+n.dataset.capital:'')+(n.dataset.area?' · Luas: '+Number(n.dataset.area).toLocaleString('id-ID')+' km²':'')+'</p>'+(v?'<div style="margin-top:12px;padding:12px;background:var(--forest-bg);border-left:3px solid var(--forest)"><b>Nilai indikator: '+v+'</b></div>':'<p class="help" style="margin-top:10px">Belum ada titik data resmi yang dipublikasikan untuk wilayah ini.</p>')};
-  n.addEventListener('click',show);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')show()});
+document.querySelectorAll('.map-node[role="button"]').forEach(n=>{
+  const show=()=>{document.querySelectorAll('.map-node').forEach(x=>x.classList.remove('selected'));n.classList.add('selected');const p=document.getElementById('regionDetail');if(!p)return;const v=n.dataset.val;p.innerHTML='<span class="eyebrow">Wilayah Terpilih</span><h3 style="margin:6px 0 8px;font-family:var(--serif);color:var(--navy)">'+n.dataset.name+'</h3><p class="meta">Kode Kemendagri: '+n.dataset.code+(n.dataset.capital?' · Ibu Kota: '+n.dataset.capital:'')+(n.dataset.area?' · Luas: '+Number(n.dataset.area).toLocaleString('id-ID')+' km²':'')+'</p>'+(v?'<div style="margin-top:12px;padding:12px;background:var(--forest-bg);border-left:3px solid var(--forest)"><b>Nilai indikator: '+v+'</b></div>':'<p class="help" style="margin-top:10px">Belum ada titik data resmi yang dipublikasikan untuk wilayah ini.</p>')};
+  n.addEventListener('click',show);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
 });
 </script>
 </body></html>`;
@@ -155,6 +156,10 @@ export async function handlePublic(req, env, u, p) {
   const nonce = makeNonce();
   const post = req.method === 'POST';
 
+  if (p === '/favicon.svg' || p === '/favicon.ico') {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="6" fill="#0B1F33"/><rect x="3" y="3" width="42" height="42" rx="4" fill="none" stroke="#C9A654" stroke-width="2"/><text x="24" y="31" text-anchor="middle" fill="#E6C97D" font-family="Georgia,serif" font-weight="700" font-size="20">BR</text></svg>`;
+    return new Response(svg, { headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=604800' } });
+  }
   if (p === '/robots.txt') {
     return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
@@ -252,7 +257,15 @@ export async function handlePublic(req, env, u, p) {
 
   // Tentang Kami
   if (p === '/tentang') {
-    const bullets = txt => `<ul style="padding-left:20px;color:var(--ink)">${String(txt || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => `<li style="margin-bottom:8px">${E(s)}</li>`).join('')}</ul>`;
+    const bullets = txt => {
+      const lines = String(txt || '').split('\n').map(s => s.trim()).filter(Boolean);
+      let intro = '';
+      if (lines.length > 1 && lines[0].endsWith(':')) intro = `<p>${E(lines.shift())}</p>`;
+      const isOrdered = lines.length > 0 && lines.every(s => /^\d+\.\s+/.test(s));
+      const tag = isOrdered ? 'ol' : 'ul';
+      const items = lines.map(s => `<li style="margin-bottom:8px">${E(isOrdered ? s.replace(/^\d+\.\s+/, '') : s)}</li>`).join('');
+      return `${intro}<${tag} style="padding-left:22px;color:var(--ink)">${items}</${tag}>`;
+    };
     const body = pageHeader('Tentang Banua Research', settings.org_description, [['', 'Tentang Kami']], 'Profil Kelembagaan') +
       `<div class="wrap page-body"><div class="article-layout"><div>
         <div class="article-sheet">
@@ -464,7 +477,7 @@ export async function handlePublic(req, env, u, p) {
       `<div class="wrap page-body">
         <div class="notice warn"><strong>Komitmen Integritas Data:</strong> Banua Research tidak mempublikasikan data fiktif atau estimasi tanpa sumber sebagai data resmi. Setiap indikator di halaman ini wajib mencantumkan instansi sumber resmi (seperti BPS, Kemenkeu, Bappeda, atau kementerian teknis), periode pengukuran, satuan, dan tanggal pembaruan.</div>
         <div class="split" style="margin-bottom:32px;align-items:stretch">
-          <div>${sultengMapSvg(regs, '', valuesMap)}</div>
+          <div>${sultengMapSvg(regs, '', valuesMap, { interactive: true })}</div>
           <div class="region-panel" id="regionDetail"><span class="eyebrow">Eksplorasi Wilayah</span><h3 style="margin:6px 0 8px;font-family:var(--serif);color:var(--navy)">Provinsi Sulawesi Tengah</h3><p class="meta">Kode Kemendagri: 7200 · Ibu Kota: Palu · 12 Kabupaten &amp; 1 Kota</p><p style="font-size:14px;color:var(--muted)">Klik salah satu titik kabupaten/kota pada peta skematik di samping untuk melihat rincian kode wilayah, ibu kota, luas wilayah, dan ketersediaan data resmi.</p></div>
         </div>
         <div class="actions" style="margin-bottom:22px">

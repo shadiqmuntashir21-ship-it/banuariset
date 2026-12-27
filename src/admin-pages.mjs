@@ -84,9 +84,9 @@ if(tog&&pv&&ed)tog.addEventListener('click',()=>{const show=pv.style.display==='
 }
 
 function authLayout(title, body, nonce) {
-  return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(title)} — Banua Research</title><meta name="robots" content="noindex,nofollow">
+  return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(title)} — Banua Research</title><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head>
-<body><div class="auth-wrap"><div class="auth-card"><div style="display:flex;align-items:center;gap:12px">${brandEmblem(42)}<div><b style="font:700 18px var(--serif);color:var(--navy);letter-spacing:.05em">BANUA RESEARCH</b><div class="meta">Portal Redaksi &amp; Administrasi</div></div></div><h1>${E(title)}</h1>${body}<p style="margin:18px 0 0;font-size:13px"><a href="/" style="color:var(--forest)">← Kembali ke Website Publik</a></p></div></div></body></html>`;
+<body><main class="auth-wrap"><div class="auth-card"><div style="display:flex;align-items:center;gap:12px">${brandEmblem(42)}<div><b style="font:700 18px var(--serif);color:var(--navy);letter-spacing:.05em">BANUA RESEARCH</b><div class="meta">Portal Redaksi &amp; Administrasi</div></div></div><h1>${E(title)}</h1>${body}<p style="margin:18px 0 0;font-size:13px"><a href="/" style="color:var(--forest)">← Kembali ke Website Publik</a></p></div></main></body></html>`;
 }
 
 export async function handleAdmin(req, env, u, p) {
